@@ -43,15 +43,7 @@ public class MovementSystem(
 			return false;
 		}
 
-		Vector2I from = _player.GridPosition;
-		IPlatform leaving = _state.GetPlatform(from);
-		TileResult exitResult = leaving?.OnExit(BuildPlatformContext(from, direction))
-			?? TileResult.None;
-		if (leaving != null)
-		{
-			PlatformExited?.Invoke(leaving.Type);
-		}
-		HandleOnLeaveResult(exitResult, from, direction);
+		HandleOnLeaveResult(direction);
 
 		switch (moveKind)
 		{
@@ -122,9 +114,18 @@ public class MovementSystem(
 		}
 	}
 
-	private void HandleOnLeaveResult(TileResult result, Vector2I leavingFrom, Vector2I direction)
+	private void HandleOnLeaveResult(Vector2I direction)
 	{
-		switch (result.LeaveAction)
+		Vector2I leavingFrom = _player.GridPosition;
+		IPlatform leaving = _state.GetPlatform(leavingFrom);
+		TileResult exitResult = leaving?.OnExit(BuildPlatformContext(leavingFrom, direction))
+		                        ?? TileResult.None;
+		if (leaving != null)
+		{
+			PlatformExited?.Invoke(leaving.Type);
+		}
+
+		switch (exitResult.LeaveAction)
 		{
 			case LeaveAction.DestroySelf:
 				_renderer.DestroyBreakable(_state.GetPlatform(leavingFrom), leavingFrom, direction);
