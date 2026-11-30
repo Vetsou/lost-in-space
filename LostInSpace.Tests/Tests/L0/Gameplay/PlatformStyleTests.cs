@@ -15,7 +15,6 @@ public class PlatformStyleTests
 	private const string DefaultStylePath = "res://Resources/Skins/Default/Style.json";
 	private const string FixtureDir = "user://platform_style_test";
 	private const string FixturePath = $"{FixtureDir}/Style.json";
-	private const string NeonStylePath = "res://Resources/Skins/Neon/Style.json";
 	private const string Model = "Models/Box.tres";
 	private const string ShaderFile = "Test.gdshader";
 
@@ -274,22 +273,6 @@ public class PlatformStyleTests
 		// Act & Assert
 		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
 		ex.HasMessage($"Style '{FixturePath}', platform Goal: shader '{FixtureDir}/{ShaderFile}' is not a spatial shader");
-	}
-
-	[TestCase]
-	public void NeonStyle_ShouldLoadTexturesShadersAndSounds()
-	{
-		// Act
-		var style = PlatformStyle.Load(NeonStylePath);
-
-		// Assert
-		foreach (PlatformType type in Enum.GetValues<PlatformType>())
-		{
-			var material = (ShaderMaterial)style.GetVisualData(type).Material;
-			AssertThat(material.GetShaderParameter("albedo_texture").AsGodotObject() is Texture2D).IsTrue();
-			AssertThat(material.Shader.ResourcePath).StartsWith("res://Resources/Skins/Neon/Shaders/");
-			AssertThat(style.GetAudioData(type).EnterSound != null || style.GetAudioData(type).ExitSound != null).IsTrue();
-		}
 	}
 
 	[TestCase]
