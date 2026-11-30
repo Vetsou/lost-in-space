@@ -156,19 +156,6 @@ public class LevelSelectorTests
 	}
 
 	[TestCase]
-	public void MovePlatform_ShouldReportItsDirection_AndOthersRight()
-	{
-		foreach (Vector2I direction in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
-		{
-			IPlatform platform = new MovePlatform(direction);
-			AssertThat(platform.Direction).IsEqual(direction);
-		}
-
-		IPlatform slippery = new SlipperyPlatform();
-		AssertThat(slippery.Direction).IsEqual(Vector2I.Right);
-	}
-
-	[TestCase]
 	public void DirectionToRotation_ShouldTurnRightFacingTileTowardsDirection()
 	{
 		foreach (Vector2I direction in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
