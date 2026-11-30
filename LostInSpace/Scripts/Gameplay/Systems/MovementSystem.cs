@@ -119,7 +119,7 @@ public class MovementSystem(
 		Vector2I leavingFrom = _player.GridPosition;
 		IPlatform leaving = _state.GetPlatform(leavingFrom);
 		TileResult exitResult = leaving?.OnExit(BuildPlatformContext(leavingFrom, direction))
-		                        ?? TileResult.None;
+								?? TileResult.None;
 		if (leaving != null)
 		{
 			PlatformExited?.Invoke(leaving.Type);
