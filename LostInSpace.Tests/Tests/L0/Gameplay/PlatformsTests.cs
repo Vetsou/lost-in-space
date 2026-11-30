@@ -9,7 +9,7 @@ namespace LostInSpace.Tests.L0.Gameplay;
 
 [TestSuite]
 [RequireGodotRuntime]
-public class LevelSelectorTests
+public class PlatformsTests
 {
 	[TestCase]
 	public void RegularPlatform_ShouldReturnCorrectActions()
