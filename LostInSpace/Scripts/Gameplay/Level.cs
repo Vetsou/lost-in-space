@@ -67,7 +67,7 @@ public partial class Level : Scene
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if(@event.IsActionPressed(_pause))
+		if (@event.IsActionPressed(_pause))
 		{
 			PauseLevel();
 		}
@@ -75,18 +75,18 @@ public partial class Level : Scene
 
 	public override void _Notification(int what)
 	{
-		switch(what)
+		switch (what)
 		{
 			case (int)NotificationPaused:
 				_hud.Visible = false;
 				Engine.TimeScale = 0;
-			break;
+				break;
 			case (int)NotificationUnpaused:
 				_hud.Visible = true;
 				Engine.TimeScale = 1;
-			break;
+				break;
 			default:
-			break;
+				break;
 		}
 	}
 

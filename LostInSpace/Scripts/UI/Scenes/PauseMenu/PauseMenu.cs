@@ -26,10 +26,10 @@ public partial class PauseMenu : Control
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if(@event.IsActionPressed(_pause))
+		if (@event.IsActionPressed(_pause))
 		{
 			ResumeButtonPressed();
-			GetViewport().SetInputAsHandled(); 
+			GetViewport().SetInputAsHandled();
 		}
 	}
 
@@ -38,7 +38,7 @@ public partial class PauseMenu : Control
 		bool isPaused = GetTree().Paused;
 		GetTree().Paused = !isPaused;
 		Visible = !isPaused;
-		
+
 	}
 
 	private void ResumeButtonPressed()
@@ -55,18 +55,18 @@ public partial class PauseMenu : Control
 	private void ExitSceneButtonPressed(int buttonDistinguisher)
 	{
 		TooglePause();
-		switch(buttonDistinguisher)
+		switch (buttonDistinguisher)
 		{
 			case 0:
 				_level.ChangeSceneExt(SceneId.LevelSelector);
-			break;
+				break;
 			case 1:
 				_level.ChangeSceneExt(SceneId.MainMenu);
-			break;
+				break;
 			default:
-			break;
+				break;
 		}
-		
+
 	}
 	private void OnOptionsButtonPressed()
 	{

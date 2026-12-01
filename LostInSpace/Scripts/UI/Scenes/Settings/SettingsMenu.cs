@@ -46,10 +46,10 @@ public partial class SettingsMenu : Scene
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if(OpenedFromPause && @event.IsActionPressed(_pause))
+		if (OpenedFromPause && @event.IsActionPressed(_pause))
 		{
 			OnBackPressed();
-			GetViewport().SetInputAsHandled(); 
+			GetViewport().SetInputAsHandled();
 		}
 	}
 
@@ -67,7 +67,7 @@ public partial class SettingsMenu : Scene
 	{
 		ConfigManager.Instance.SaveSettings();
 		ConfigManager.Instance.ApplySettings();
-		if(OpenedFromPause)
+		if (OpenedFromPause)
 		{
 			QueueFree();
 		}
@@ -75,7 +75,7 @@ public partial class SettingsMenu : Scene
 		{
 			ChangeScene(SceneId.MainMenu);
 		}
-		
+
 	}
 
 	private void OnRebindStateChanged(bool active)
