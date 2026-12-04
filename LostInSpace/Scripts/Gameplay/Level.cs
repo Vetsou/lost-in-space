@@ -19,7 +19,7 @@ public partial class Level : Scene
 	private string _currentLevelPath;
 
 	private LevelState _state;
-	private PlatformStyle _style;
+	private LevelStyle _levelStyle;
 	private LevelSession _levelSession;
 	private MovementSystem _movement;
 
@@ -71,7 +71,8 @@ public partial class Level : Scene
 		LevelData data = JsonConvert.DeserializeObject<LevelData>(FileAccess.GetFileAsString(levelFilePath));
 		data.Validate();
 
-		_style = PlatformStyle.LoadOrDefault(data.StylePath);
+		var levelStyleLoader = new LevelStyleLoader();
+		_levelStyle = levelStyleLoader.LoadOrDefault(data.Style);
 
 		_state = new LevelState();
 		_state.Initialize(data);
@@ -81,7 +82,7 @@ public partial class Level : Scene
 		_movement.PlatformEntered += OnPlatformEntered;
 		_movement.PlatformExited += OnPlatformExited;
 
-		_renderer.RenderLevel(_state, _style);
+		_renderer.RenderLevel(_state, _levelStyle);
 		_playerView.SetTo(_state.PlayerStart);
 
 		EmitSignal(SignalName.LevelLoaded, _state.LevelId);
@@ -121,10 +122,10 @@ public partial class Level : Scene
 		EmitSignal(SignalName.BestStepsChanged, (int)best);
 
 	private void OnPlatformEntered(PlatformType type) =>
-		SfxPlayer.Instance?.Play(_style.GetAudioData(type).EnterSound);
+		SfxPlayer.Instance?.Play(_levelStyle.GetAudioData(type).EnterSound);
 
 	private void OnPlatformExited(PlatformType type) =>
-		SfxPlayer.Instance?.Play(_style.GetAudioData(type).ExitSound);
+		SfxPlayer.Instance?.Play(_levelStyle.GetAudioData(type).ExitSound);
 
 	private void OnLevelCompleted()
 	{

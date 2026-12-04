@@ -13,7 +13,7 @@ public readonly record struct LevelData
 	public required string LevelId { get; init; }
 
 	[JsonProperty(Required = Required.Always)]
-	public required string StylePath { get; init; }
+	public required string Style { get; init; }
 
 	[JsonProperty(Required = Required.Always)]
 	public required ushort Width { get; init; }
@@ -40,9 +40,9 @@ public readonly record struct LevelData
 			throw new Exception("Level ID is null or empty");
 		}
 
-		if (string.IsNullOrWhiteSpace(StylePath))
+		if (string.IsNullOrWhiteSpace(Style))
 		{
-			throw new Exception("Style path is null or empty");
+			throw new Exception("Style is null or empty");
 		}
 
 		ValidateLevelBounds();

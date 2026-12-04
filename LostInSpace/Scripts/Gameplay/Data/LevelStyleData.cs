@@ -4,10 +4,10 @@ using Newtonsoft.Json.Linq;
 
 namespace LostInSpace.Scripts.Gameplay.Data;
 
-public readonly record struct PlatformStyleData
+public readonly record struct LevelStyleData
 {
 	[JsonProperty(Required = Required.Always)]
-	public required Dictionary<PlatformType, PlatformStyleEntry> Platforms { get; init; }
+	public required Dictionary<PlatformType, PlatformStyleData> Platforms { get; init; }
 
 	public void Validate()
 	{
@@ -18,7 +18,7 @@ public readonly record struct PlatformStyleData
 
 		foreach (PlatformType type in Enum.GetValues<PlatformType>())
 		{
-			if (!Platforms.TryGetValue(type, out PlatformStyleEntry entry))
+			if (!Platforms.TryGetValue(type, out PlatformStyleData entry))
 			{
 				throw new Exception($"Style is missing platform type {type}");
 			}
@@ -31,7 +31,7 @@ public readonly record struct PlatformStyleData
 	}
 }
 
-public readonly record struct PlatformStyleEntry
+public readonly record struct PlatformStyleData
 {
 	[JsonProperty(Required = Required.Always)]
 	public required string Model { get; init; }

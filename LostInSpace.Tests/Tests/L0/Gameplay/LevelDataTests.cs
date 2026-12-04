@@ -27,7 +27,7 @@ public class LevelDataTests
 	public void Level_WithoutStylePath_ShouldThrow(string stylePath)
 	{
 		// Arrange
-		LevelData levelData = CreateValidLevel() with { StylePath = stylePath };
+		LevelData levelData = CreateValidLevel() with { Style = stylePath };
 
 		// Act & Assert
 		IExceptionAssert ex = AssertThrown(levelData.Validate);
@@ -150,7 +150,7 @@ public class LevelDataTests
 	private static LevelData CreateValidLevel() => new()
 	{
 		LevelId = "test",
-		StylePath = "res://Resources/Skins/Default/Style.json",
+		Style = "res://Resources/Skins/Default/Style.json",
 		Width = 3,
 		Height = 3,
 		Platforms = new ushort[,]

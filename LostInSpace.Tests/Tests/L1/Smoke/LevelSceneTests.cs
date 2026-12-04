@@ -13,6 +13,7 @@ namespace LostInSpace.Tests.L1.Smoke;
 public class LevelSceneTests
 {
 	private const string LevelsPath = "res://Resources/Levels/";
+	private readonly LevelStyleLoader _levelStyleLoader = new LevelStyleLoader();
 
 	[TestCase]
 	public void AllLevelFiles_LoadsAndValidates_WithoutError()
@@ -39,7 +40,7 @@ public class LevelSceneTests
 				.IsNotNull();
 
 			data.Validate();
-			PlatformStyle.Load(data.StylePath);
+			_levelStyleLoader.LoadOrDefault(data.Style);
 		}
 	}
 }

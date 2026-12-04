@@ -1,6 +1,6 @@
 {
 	"LevelId": "1-1",
-	"StylePath": "res://Resources/Skins/Default/Style.json",
+	"Style": "Default",
 	"Width": 3,
 	"Height": 3,
 	"Platforms": [

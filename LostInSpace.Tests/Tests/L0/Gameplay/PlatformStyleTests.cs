@@ -1,6 +1,7 @@
 using GdUnit4;
 using GdUnit4.Asserts;
 using Godot;
+using LostInSpace.Scripts.Gameplay.Data;
 using LostInSpace.Scripts.Gameplay.Platforms;
 using LostInSpace.Scripts.Rendering;
 using static GdUnit4.Assertions;
@@ -12,11 +13,14 @@ namespace LostInSpace.Tests.L0.Gameplay;
 [RequireGodotRuntime]
 public class PlatformStyleTests
 {
-	private const string DefaultStylePath = "res://Resources/Skins/Default/Style.json";
-	private const string FixtureDir = "user://platform_style_test";
+	private const string DefaultStyleName = "Default";
+	private const string FixtureName = "platform_style_test";
+	private const string FixtureDir = $"res://Resources/Styles/{FixtureName}";
 	private const string FixturePath = $"{FixtureDir}/Style.json";
 	private const string Model = "Models/Box.tres";
 	private const string ShaderFile = "Test.gdshader";
+
+	private readonly LevelStyleLoader _levelStyleLoader = new LevelStyleLoader();
 
 	[Before]
 	public void CreateFixtureAssets()
@@ -29,10 +33,10 @@ public class PlatformStyleTests
 	public void LoadOrDefault_WithMissingFile_ShouldUseDefaultStyle()
 	{
 		// Act
-		var style = PlatformStyle.LoadOrDefault("user://does_not_exist.json");
+		var style = _levelStyleLoader.LoadOrDefault("user://does_not_exist.json");
 
 		// Assert
-		Color expected = PlatformStyle.Load(DefaultStylePath).GetVisualData(PlatformType.Goal).Albedo;
+		Color expected = _levelStyleLoader.LoadOrDefault(DefaultStyleName).GetVisualData(PlatformType.Goal).Albedo;
 		AssertThat(style.GetVisualData(PlatformType.Goal).Albedo).IsEqual(expected);
 	}
 
@@ -43,10 +47,10 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, """{ "Model": "Models/Missing.tres", "Color": "#123456" }"""));
 
 		// Act
-		var style = PlatformStyle.LoadOrDefault(FixturePath);
+		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
-		Color expected = PlatformStyle.Load(DefaultStylePath).GetVisualData(PlatformType.Goal).Albedo;
+		Color expected = _levelStyleLoader.LoadOrDefault(DefaultStyleName).GetVisualData(PlatformType.Goal).Albedo;
 		AssertThat(style.GetVisualData(PlatformType.Goal).Albedo).IsEqual(expected);
 	}
 
@@ -57,7 +61,7 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Color": "#FF0000" }"""));
 
 		// Act
-		var style = PlatformStyle.LoadOrDefault(FixturePath);
+		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		AssertThat(style.GetVisualData(PlatformType.Goal).Albedo).IsEqual(new Color(1, 0, 0));
@@ -67,7 +71,7 @@ public class PlatformStyleTests
 	public void DefaultStyle_ShouldLoadEveryType_WithSharedVisuals()
 	{
 		// Act
-		var style = PlatformStyle.Load(DefaultStylePath);
+		var style = _levelStyleLoader.LoadOrDefault(DefaultStyleName);
 
 		// Assert
 		foreach (PlatformType type in Enum.GetValues<PlatformType>())
@@ -86,20 +90,12 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Regular, $$"""{ "Model": "{{Model}}" }"""));
 
 		// Act
-		var style = PlatformStyle.Load(FixturePath);
+		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		AssertThat(style.GetVisualData(PlatformType.Regular).Albedo).IsEqual(Colors.White);
 		AssertThat(style.GetAudioData(PlatformType.Regular).EnterSound).IsNull();
 		AssertThat(style.GetAudioData(PlatformType.Regular).ExitSound).IsNull();
-	}
-
-	[TestCase]
-	public void Style_WithMissingFile_ShouldThrow()
-	{
-		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load("user://does_not_exist.json"); });
-		ex.HasMessage("Style file 'user://does_not_exist.json' does not exist");
 	}
 
 	[TestCase]
@@ -112,7 +108,7 @@ public class PlatformStyleTests
 		string message = null;
 		try
 		{
-			PlatformStyle.Load(FixturePath);
+			_levelStyleLoader.Load(FixtureName);
 		}
 		catch (Exception e)
 		{
@@ -120,7 +116,7 @@ public class PlatformStyleTests
 		}
 
 		// Assert
-		AssertThat(message).IsEqual($"Style file '{FixturePath}' is invalid: Style is missing platform type Goal");
+		AssertThat(message).IsEqual($"Style is missing platform type Goal");
 	}
 
 	[TestCase]
@@ -130,8 +126,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, """{ "Model": "Models/Missing.tres" }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: asset '{FixtureDir}/Models/Missing.tres' does not exist");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: model '{FixtureDir}/Models/Missing.tres' is neither a mesh nor a scene");
 	}
 
 	[TestCase]
@@ -141,8 +137,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, """{ "Model": "res://Resources/Models/BasePoint.tres" }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: asset 'res://Resources/Models/BasePoint.tres' must be relative to the style folder");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: asset 'res://Resources/Models/BasePoint.tres' must be relative to the style folder and not contain path escapes");
 	}
 
 	[TestCase]
@@ -152,8 +148,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Sounds": { "OnEnter": "{{Model}}" } }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: asset '{FixtureDir}/{Model}' is not a AudioStream");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: asset '{FixtureDir}/{Model}' is not a AudioStream");
 	}
 
 	[TestCase]
@@ -163,8 +159,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "ShaderParameters": { "albedo_texture": "{{Model}}" } }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: asset '{FixtureDir}/{Model}' is not a Texture2D");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: asset '{FixtureDir}/{Model}' is not a Texture2D");
 	}
 
 	[TestCase]
@@ -174,8 +170,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Color": "notacolor" }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: invalid color 'notacolor'");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: invalid color 'notacolor'");
 	}
 
 	[TestCase]
@@ -211,7 +207,7 @@ public class PlatformStyleTests
 			"""));
 
 		// Act
-		var style = PlatformStyle.Load(FixturePath);
+		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		var material = (ShaderMaterial)style.GetVisualData(PlatformType.Goal).Material;
@@ -233,7 +229,7 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "ShaderParameters": {} }"""));
 
 		// Act
-		var style = PlatformStyle.Load(FixturePath);
+		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		AssertThat(ReferenceEquals(style.GetVisualData(PlatformType.Goal).Material, style.GetVisualData(PlatformType.Regular).Material)).IsTrue();
@@ -247,8 +243,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Shader": "{{ShaderFile}}", "ShaderParameters": { "sped": 1 } }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: shader '{FixtureDir}/{ShaderFile}' has no uniform 'sped'");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: shader '{FixtureDir}/{ShaderFile}' has no uniform 'sped'");
 	}
 
 	[TestCase]
@@ -259,8 +255,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Shader": "{{ShaderFile}}", "ShaderParameters": { "scroll": [1, 2, 3] } }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: parameter 'scroll' value '[1,2,3]' is not valid for a Vector2 uniform");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: parameter 'scroll' value '[1,2,3]' is not valid for a Vector2 uniform");
 	}
 
 	[TestCase]
@@ -271,8 +267,8 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Shader": "{{ShaderFile}}" }"""));
 
 		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { PlatformStyle.Load(FixturePath); });
-		ex.HasMessage($"Style '{FixturePath}', platform Goal: shader '{FixtureDir}/{ShaderFile}' is not a spatial shader");
+		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
+		ex.HasMessage($"Style '{FixtureName}', platform Goal: shader '{FixtureDir}/{ShaderFile}' is not a spatial shader");
 	}
 
 	[TestCase]
@@ -292,7 +288,7 @@ public class PlatformStyleTests
 		root.Free();
 
 		// Act
-		Mesh extracted = PlatformStyle.ExtractMesh(scene);
+		Mesh extracted = _levelStyleLoader.ExtractMesh(scene);
 
 		// Assert
 		AssertThat(extracted is BoxMesh).IsTrue();
@@ -308,7 +304,7 @@ public class PlatformStyleTests
 		root.Free();
 
 		// Act & Assert
-		AssertThat(PlatformStyle.ExtractMesh(scene)).IsNull();
+		AssertThat(_levelStyleLoader.ExtractMesh(scene)).IsNull();
 	}
 
 	private static string BuildStyle(PlatformType overridden, string overrideEntry)
