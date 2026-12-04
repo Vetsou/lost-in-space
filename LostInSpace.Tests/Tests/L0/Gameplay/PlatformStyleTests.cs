@@ -33,7 +33,7 @@ public class PlatformStyleTests
 	public void LoadOrDefault_WithMissingFile_ShouldUseDefaultStyle()
 	{
 		// Act
-		var style = _levelStyleLoader.LoadOrDefault("user://does_not_exist.json");
+		LevelStyle style = _levelStyleLoader.LoadOrDefault("user://does_not_exist.json");
 
 		// Assert
 		Color expected = _levelStyleLoader.LoadOrDefault(DefaultStyleName).GetVisualData(PlatformType.Goal).Albedo;
@@ -47,7 +47,7 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, """{ "Model": "Models/Missing.tres", "Color": "#123456" }"""));
 
 		// Act
-		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
+		LevelStyle style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		Color expected = _levelStyleLoader.LoadOrDefault(DefaultStyleName).GetVisualData(PlatformType.Goal).Albedo;
@@ -61,7 +61,7 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Color": "#FF0000" }"""));
 
 		// Act
-		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
+		LevelStyle style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		AssertThat(style.GetVisualData(PlatformType.Goal).Albedo).IsEqual(new Color(1, 0, 0));
@@ -71,7 +71,7 @@ public class PlatformStyleTests
 	public void DefaultStyle_ShouldLoadEveryType_WithSharedVisuals()
 	{
 		// Act
-		var style = _levelStyleLoader.LoadOrDefault(DefaultStyleName);
+		LevelStyle style = _levelStyleLoader.LoadOrDefault(DefaultStyleName);
 
 		// Assert
 		foreach (PlatformType type in Enum.GetValues<PlatformType>())
@@ -90,7 +90,7 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Regular, $$"""{ "Model": "{{Model}}" }"""));
 
 		// Act
-		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
+		LevelStyle style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		AssertThat(style.GetVisualData(PlatformType.Regular).Albedo).IsEqual(Colors.White);
@@ -207,7 +207,7 @@ public class PlatformStyleTests
 			"""));
 
 		// Act
-		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
+		LevelStyle style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		var material = (ShaderMaterial)style.GetVisualData(PlatformType.Goal).Material;
@@ -229,7 +229,7 @@ public class PlatformStyleTests
 		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "ShaderParameters": {} }"""));
 
 		// Act
-		var style = _levelStyleLoader.LoadOrDefault(FixtureName);
+		LevelStyle style = _levelStyleLoader.LoadOrDefault(FixtureName);
 
 		// Assert
 		AssertThat(ReferenceEquals(style.GetVisualData(PlatformType.Goal).Material, style.GetVisualData(PlatformType.Regular).Material)).IsTrue();
