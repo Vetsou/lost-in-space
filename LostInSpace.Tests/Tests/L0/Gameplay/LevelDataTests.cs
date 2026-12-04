@@ -24,14 +24,14 @@ public class LevelDataTests
 	[TestCase("")]
 	[TestCase("    ")]
 	[TestCase(null)]
-	public void Level_WithoutStylePath_ShouldThrow(string stylePath)
+	public void Level_WithoutStyle_ShouldThrow(string style)
 	{
 		// Arrange
-		LevelData levelData = CreateValidLevel() with { Style = stylePath };
+		LevelData levelData = CreateValidLevel() with { Style = style };
 
 		// Act & Assert
 		IExceptionAssert ex = AssertThrown(levelData.Validate);
-		ex.StartsWithMessage("Style path is null or empty");
+		ex.StartsWithMessage("Style is null or empty");
 	}
 
 	[TestCase(1, 1)]
