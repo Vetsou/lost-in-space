@@ -18,6 +18,9 @@ public class MovementSystem(
 	private readonly LevelSession _levelSession = levelSession;
 	private readonly LevelRenderer _renderer = renderer;
 
+	public event Action<PlatformType> PlatformEntered;
+	public event Action<PlatformType> PlatformExited;
+
 	public bool TryMove(Vector2I direction)
 	{
 		if (!DoStep(direction, MoveKind.Walk))
@@ -40,10 +43,7 @@ public class MovementSystem(
 			return false;
 		}
 
-		Vector2I from = _player.GridPosition;
-		TileResult exitResult = _state.GetPlatform(from)?.OnExit(BuildPlatformContext(from, direction))
-			?? TileResult.None;
-		HandleOnLeaveResult(exitResult, from, direction);
+		HandleOnLeaveResult(direction);
 
 		switch (moveKind)
 		{
@@ -72,6 +72,7 @@ public class MovementSystem(
 				return;
 			}
 
+			PlatformEntered?.Invoke(platform.Type);
 			TileResult result = platform.OnEnter(BuildPlatformContext(here, direction));
 			if (HandleOnEnterResult(result))
 			{
@@ -113,9 +114,18 @@ public class MovementSystem(
 		}
 	}
 
-	private void HandleOnLeaveResult(TileResult result, Vector2I leavingFrom, Vector2I direction)
+	private void HandleOnLeaveResult(Vector2I direction)
 	{
-		switch (result.LeaveAction)
+		Vector2I leavingFrom = _player.GridPosition;
+		IPlatform leaving = _state.GetPlatform(leavingFrom);
+		TileResult exitResult = leaving?.OnExit(BuildPlatformContext(leavingFrom, direction))
+								?? TileResult.None;
+		if (leaving != null)
+		{
+			PlatformExited?.Invoke(leaving.Type);
+		}
+
+		switch (exitResult.LeaveAction)
 		{
 			case LeaveAction.DestroySelf:
 				_renderer.DestroyBreakable(_state.GetPlatform(leavingFrom), leavingFrom, direction);

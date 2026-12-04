@@ -2,7 +2,7 @@ shader_type spatial;
 
 render_mode diffuse_toon;
 
-#include "../Utils.gdshaderinc"
+#include "res://Resources/Shaders/Utils.gdshaderinc"
 
 uniform vec4 edge_color : source_color = vec4(0.85, 0.95, 1.0, 1.0);
 uniform float line_thickness : hint_range(0.001, 0.5) = 0.05;

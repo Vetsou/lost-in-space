@@ -1,5 +1,7 @@
 using Godot;
+using LostInSpace.Scripts.Audio;
 using LostInSpace.Scripts.Gameplay.Data;
+using LostInSpace.Scripts.Gameplay.Platforms;
 using LostInSpace.Scripts.Gameplay.Player;
 using LostInSpace.Scripts.Gameplay.Systems;
 using LostInSpace.Scripts.UI;
@@ -17,6 +19,7 @@ public partial class Level : Scene
 	private string _currentLevelPath;
 
 	private LevelState _state;
+	private LevelStyle _levelStyle;
 	private LevelSession _levelSession;
 	private MovementSystem _movement;
 
@@ -68,13 +71,18 @@ public partial class Level : Scene
 		LevelData data = JsonConvert.DeserializeObject<LevelData>(FileAccess.GetFileAsString(levelFilePath));
 		data.Validate();
 
+		var levelStyleLoader = new LevelStyleLoader();
+		_levelStyle = levelStyleLoader.LoadOrDefault(data.Style);
+
 		_state = new LevelState();
 		_state.Initialize(data);
 
 		_levelSession.StartSession(_state);
 		_movement = new MovementSystem(_state, _playerView, _levelSession, _renderer);
+		_movement.PlatformEntered += OnPlatformEntered;
+		_movement.PlatformExited += OnPlatformExited;
 
-		_renderer.RenderLevel(_state);
+		_renderer.RenderLevel(_state, _levelStyle);
 		_playerView.SetTo(_state.PlayerStart);
 
 		EmitSignal(SignalName.LevelLoaded, _state.LevelId);
@@ -112,6 +120,12 @@ public partial class Level : Scene
 
 	private void OnBestStepsChanged(ushort best) =>
 		EmitSignal(SignalName.BestStepsChanged, (int)best);
+
+	private void OnPlatformEntered(PlatformType type) =>
+		SfxPlayer.Instance?.Play(_levelStyle.GetAudioData(type).EnterSound);
+
+	private void OnPlatformExited(PlatformType type) =>
+		SfxPlayer.Instance?.Play(_levelStyle.GetAudioData(type).ExitSound);
 
 	private void OnLevelCompleted()
 	{
