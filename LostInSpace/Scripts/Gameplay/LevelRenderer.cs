@@ -13,11 +13,13 @@ public partial class LevelRenderer : Node3D
 
 	private LevelRenderingServer _server;
 	private readonly Dictionary<Vector2I, Func<Color>> _instanceCustoms = [];
+	private readonly HashSet<Tween> _tweens = [];
 
 	public override void _Ready() => _server = new LevelRenderingServer(GetWorld3D());
 
 	public void RenderLevel(LevelState state)
 	{
+		CancelActiveTweens();
 		_server.CreateBuffer(state.MapSize);
 
 		for (int x = 0; x < state.MapSize.X; x++)
@@ -29,7 +31,7 @@ public partial class LevelRenderer : Node3D
 				if (state.GetPlatform(pos) is { } platform)
 				{
 					_server.Render(RenderLayer.Platforms, pos, platform.VisualData);
-					_instanceCustoms.TryAdd(pos, platform.GetInstanceCustom);
+					_instanceCustoms[pos] = platform.GetInstanceCustom;
 				}
 
 				VisualData visual = state.GetCollectible(pos) switch
@@ -52,6 +54,7 @@ public partial class LevelRenderer : Node3D
 	public void RemoveCollectible(Vector2I pos) => _server.Remove(RenderLayer.Collectibles, pos);
 	public void Clear()
 	{
+		CancelActiveTweens();
 		_server.ClearLevel();
 		_instanceCustoms.Clear();
 	}
@@ -63,6 +66,7 @@ public partial class LevelRenderer : Node3D
 			breakPlat.BreakDirection = new(-dir.X, -dir.Y);
 
 			Tween tween = CreateTween();
+			_tweens.Add(tween);
 
 			tween.TweenMethod(Callable.From<float>(x =>
 			{
@@ -72,7 +76,11 @@ public partial class LevelRenderer : Node3D
 			.SetTrans(Tween.TransitionType.Quad)
 			.SetEase(Tween.EaseType.Out);
 
-			tween.TweenCallback(Callable.From(() => RemovePlatform(pos)));
+			tween.TweenCallback(Callable.From(() =>
+			{
+				RemovePlatform(pos);
+				_tweens.Remove(tween);
+			}));
 		}
 	}
 
@@ -94,5 +102,16 @@ public partial class LevelRenderer : Node3D
 		}
 
 		_server.UpdateBatchCustomData(toUnlock);
+	}
+
+	private void CancelActiveTweens()
+	{
+		foreach (Tween t in _tweens)
+		{
+			if (IsInstanceValid(t))
+			{
+				t.Kill();
+			}
+		}
 	}
 }
