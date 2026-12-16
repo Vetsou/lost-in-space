@@ -11,6 +11,11 @@ namespace LostInSpace.Scripts.Gameplay.Data;
 
 public class LevelStyleLoader
 {
+	private class InvalidShaderParameterException(string context, string paramName, JToken value, Variant.Type type) : Exception
+	{
+		public override string Message => $"{context}: parameter '{paramName}' value '{value.ToString(Formatting.None)}' is not valid for a {type} uniform";
+	}
+
 	private const string DEFAULT_STYLE_NAME = "Default";
 	private readonly ShaderMaterial _defaultMaterial = ResourceLoader.Load<ShaderMaterial>("uid://cyu7m68i6lh30");
 	private string GetStyleFilePath(string styleName) => $"res://Resources/Styles/{styleName}/Style.json";
@@ -147,12 +152,6 @@ public class LevelStyleLoader
 		return material;
 	}
 
-
-	private class InvalidShaderParameterException(string context, string paramName, JToken value, Variant.Type type) : Exception
-	{
-		public override string Message => $"{context}: parameter '{paramName}' value '{value.ToString(Formatting.None)}' is not valid for a {type} uniform";
-	}
-
 	private Variant ConvertParameter(string name, JToken value, Variant.Type type, string styleDir, string context)
 	{
 		float[] ReadFloats(params int[] allowedLengths)
@@ -220,7 +219,7 @@ public class LevelStyleLoader
 
 		if (ResourceLoader.Load(path) is not T load)
 		{
-			throw new Exception($"{context}: asset '{path}' is not a {typeof(T).Name}");
+			return null;
 		}
 
 		return load;
