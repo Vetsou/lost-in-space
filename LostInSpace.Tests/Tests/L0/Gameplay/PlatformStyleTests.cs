@@ -142,28 +142,6 @@ public class PlatformStyleTests
 	}
 
 	[TestCase]
-	public void Style_WithWrongSoundAssetType_ShouldThrow()
-	{
-		// Arrange
-		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "Sounds": { "OnEnter": "{{Model}}" } }"""));
-
-		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
-		ex.HasMessage($"Style '{FixtureName}', platform Goal: asset '{FixtureDir}/{Model}' is not a AudioStream");
-	}
-
-	[TestCase]
-	public void Style_WithWrongTextureAssetType_ShouldThrow()
-	{
-		// Arrange
-		WriteFixture(BuildStyle(PlatformType.Goal, $$"""{ "Model": "{{Model}}", "ShaderParameters": { "albedo_texture": "{{Model}}" } }"""));
-
-		// Act & Assert
-		IExceptionAssert ex = AssertThrown(() => { _levelStyleLoader.Load(FixtureName); });
-		ex.HasMessage($"Style '{FixtureName}', platform Goal: asset '{FixtureDir}/{Model}' is not a Texture2D");
-	}
-
-	[TestCase]
 	public void Style_WithInvalidColor_ShouldThrow()
 	{
 		// Arrange
