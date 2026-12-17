@@ -1,6 +1,5 @@
 using GdUnit4;
 using Godot;
-using LostInSpace.Scripts.Gameplay.Data;
 using LostInSpace.Scripts.Gameplay.Platforms;
 using LostInSpace.Scripts.Gameplay.Platforms.Variants;
 using static GdUnit4.Assertions;
@@ -153,16 +152,6 @@ public class PlatformsTests
 		AssertThat(result.EnterAction).IsEqual(EnterAction.None);
 		AssertThat(result.MoveKind).IsEqual(MoveKind.Teleport);
 		AssertThat(result.Target).IsEqual(destination);
-	}
-
-	[TestCase]
-	public void DirectionToRotation_ShouldTurnRightFacingTileTowardsDirection()
-	{
-		foreach (Vector2I direction in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Up, Vector2I.Down })
-		{
-			Vector3 facing = Vector3.Right.Rotated(Vector3.Up, direction.DirectionToRotation());
-			AssertThat(facing.IsEqualApprox(direction.GridToWorld().Normalized())).IsTrue();
-		}
 	}
 
 	[TestCase]

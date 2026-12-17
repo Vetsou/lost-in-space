@@ -28,7 +28,7 @@ public partial class LevelRenderer : Node3D
 
 				if (state.GetPlatform(pos) is { } platform)
 				{
-					_server.Render(RenderLayer.Platforms, pos, levelStyle.GetVisualData(platform.Type), platform.Direction?.DirectionToRotation());
+					_server.Render(RenderLayer.Platforms, pos, levelStyle.GetVisualData(platform.Type));
 					_instanceCustoms.TryAdd(pos, platform.GetInstanceCustom);
 				}
 
