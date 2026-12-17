@@ -1,0 +1,1 @@
+{ "Platforms": { "Regular": { "Model": "Models/Box.tres" }, "Goal": { "Model": "Models/Box.tres", "Shader": "Test.gdshader" }, "Breakable": { "Model": "Models/Box.tres" }, "Move": { "Model": "Models/Box.tres" }, "Slippery": { "Model": "Models/Box.tres" }, "Teleporter": { "Model": "Models/Box.tres" } } }

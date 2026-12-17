@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using LostInSpace.Scripts.Gameplay.Data;
+using LostInSpace.Scripts.Gameplay.Platforms;
 using Newtonsoft.Json;
 using static GdUnit4.Assertions;
 using FileAccess = Godot.FileAccess;
@@ -12,6 +13,7 @@ namespace LostInSpace.Tests.L1.Smoke;
 public class LevelSceneTests
 {
 	private const string LevelsPath = "res://Resources/Levels/";
+	private readonly LevelStyleLoader _levelStyleLoader = new LevelStyleLoader();
 
 	[TestCase]
 	public void AllLevelFiles_LoadsAndValidates_WithoutError()
@@ -38,6 +40,7 @@ public class LevelSceneTests
 				.IsNotNull();
 
 			data.Validate();
+			_levelStyleLoader.LoadOrDefault(data.Style);
 		}
 	}
 }

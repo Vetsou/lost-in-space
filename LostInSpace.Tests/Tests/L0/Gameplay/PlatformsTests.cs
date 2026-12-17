@@ -8,7 +8,7 @@ namespace LostInSpace.Tests.L0.Gameplay;
 
 [TestSuite]
 [RequireGodotRuntime]
-public class LevelSelectorTests
+public class PlatformsTests
 {
 	[TestCase]
 	public void RegularPlatform_ShouldReturnCorrectActions()
@@ -152,5 +152,16 @@ public class LevelSelectorTests
 		AssertThat(result.EnterAction).IsEqual(EnterAction.None);
 		AssertThat(result.MoveKind).IsEqual(MoveKind.Teleport);
 		AssertThat(result.Target).IsEqual(destination);
+	}
+
+	[TestCase]
+	public void Platforms_ShouldReportTheirType()
+	{
+		AssertThat(new RegularPlatform().Type).IsEqual(PlatformType.Regular);
+		AssertThat(new GoalPlatform().Type).IsEqual(PlatformType.Goal);
+		AssertThat(new BreakablePlatform().Type).IsEqual(PlatformType.Breakable);
+		AssertThat(new MovePlatform(Vector2I.Left).Type).IsEqual(PlatformType.Move);
+		AssertThat(new SlipperyPlatform().Type).IsEqual(PlatformType.Slippery);
+		AssertThat(new TeleporterPlatform(0).Type).IsEqual(PlatformType.Teleporter);
 	}
 }

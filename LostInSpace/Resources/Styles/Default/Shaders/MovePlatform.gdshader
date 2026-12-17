@@ -2,7 +2,7 @@ shader_type spatial;
 
 render_mode diffuse_toon;
 
-#include "../Utils.gdshaderinc"
+#include "res://Resources/Shaders/Utils.gdshaderinc"
 
 uniform float base_wind_speed = 4.0;
 uniform float wind_density = 20.0;
