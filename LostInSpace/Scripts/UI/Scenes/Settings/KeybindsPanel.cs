@@ -56,6 +56,7 @@ public partial class KeybindsPanel : Control
 		Button actionButton = _actionButtons[action];
 		actionButton.Text = "Press a key...";
 		actionButton.Disabled = true;
+		actionButton.ReleaseFocus();
 
 		SetProcessInput(true);
 	}
@@ -64,6 +65,7 @@ public partial class KeybindsPanel : Control
 	{
 		if (@event is InputEventKey keyEvent && keyEvent.Pressed)
 		{
+			GetViewport().SetInputAsHandled();
 			SetProcessInput(false);
 			FinishRebind(keyEvent);
 		}

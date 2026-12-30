@@ -5,6 +5,7 @@ using LostInSpace.Scripts.Gameplay.Platforms;
 using LostInSpace.Scripts.Gameplay.Player;
 using LostInSpace.Scripts.Gameplay.Systems;
 using LostInSpace.Scripts.UI;
+using LostInSpace.Scripts.UI.Scenes.Settings;
 using Newtonsoft.Json;
 using FileAccess = Godot.FileAccess;
 
@@ -61,6 +62,10 @@ public partial class Level : Scene
 		if (_movement != null && InputReader.TryReadDirection(@event, out Vector2I dir))
 		{
 			_movement.TryMove(dir);
+		}
+		else if (@event.IsActionPressed(SettingsMap.Keys.RESTART))
+		{
+			ResetLevel();
 		}
 	}
 
