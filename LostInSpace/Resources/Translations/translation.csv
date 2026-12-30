@@ -10,12 +10,19 @@ LEVEL_CREATOR,Level Creator,Edytor poziomów
 VIDEO,Video,Wideo
 KEYBINDS,Keybind,Sterowanie
 RESET_TO_DEFAULT,Reset to default,Resetuj ustawienia
-VOLUME,Volume,Głośność
+MASTER_VOLUME,Master Volume,Głośność ogólna
+MUSIC_VOLUME,Music Volume,Głośność muzyki
+SFX_VOLUME,Sfx Volume,Głośność efektów
 MOVE_UP,Move Up,Ruch w górę
 MOVE_DOWN,Move Down,Ruch w dół
 MOVE_LEFT,Move Left,Ruch w lewo
 MOVE_RIGHT,Move Right,Ruch w prawo
+SCREEN_MODE,Display Mode,Tryb okna
 FULLSCREEN,Fullscreen,Pełny ekran
+BORDERLESS,Borderless Windown,Okno bez ramki
+WINDOWED,Windowed,Okno
+RENDERING_SCALE,Rendering Scale,Skala renderowania
+AA_DISABLED,Disabled,Wyłączone
 LANGUAGE,Language,Język
 GENERAL,General,Ogólne
 HUD_LEVEL,Level,Poziom

@@ -18,11 +18,18 @@ public static class SettingsMap
 	public static class Audio
 	{
 		public const string MASTER_VOLUME = "master_volume";
+		public const string MUSIC_VOLUME = "music_volume";
+		public const string SFX_VOLUME = "sfx_volume";
 	}
 
 	public static class Video
 	{
-		public const string FULLSCREEN = "fullscreen";
+		public const string SCREEN_MODE = "screen_mode";
+		public const string RENDERING_SCALE = "rendering_scale";
+		public const string FRAME_RATE = "frame_rate";
+		public const string VSYNC = "vsync";
+		public const string ANTI_ALIASING = "anti_aliasing";
+		public const string BRIGHTNESS = "brightness";
 	}
 
 	public static class Keys
@@ -31,5 +38,7 @@ public static class SettingsMap
 		public const string MOVE_RIGHT = "move_right";
 		public const string MOVE_UP = "move_up";
 		public const string MOVE_DOWN = "move_down";
+		public const string PAUSE = "pause";
+		public const string RESTART = "restart";
 	}
 }

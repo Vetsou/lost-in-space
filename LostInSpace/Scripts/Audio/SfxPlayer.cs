@@ -16,7 +16,10 @@ public partial class SfxPlayer : Node
 
 		for (int i = 0; i < POOL_SIZE; i++)
 		{
-			var player = new AudioStreamPlayer();
+			var player = new AudioStreamPlayer
+			{
+				Bus = AudioBuses.Sound
+			};
 			AddChild(player);
 			_pool.Add(player);
 		}

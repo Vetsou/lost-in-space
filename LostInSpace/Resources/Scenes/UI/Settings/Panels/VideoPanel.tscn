@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://hgej620hrt70" path="res://Scripts/UI/Scenes/Settings/VideoPanel.cs" id="1_6p3as"]
 
-[node name="VideoPanel" type="Control" unique_id=1994329431 node_paths=PackedStringArray("FullscreenToggle")]
+[node name="VideoPanel" type="Control" unique_id=1994329431 node_paths=PackedStringArray("ScreenModeSelector", "RenderingScaleSlider", "RenderingScaleLabel", "VSyncToggle", "FrameRateSlider", "FrameRateLabel", "AAModeSelector", "BrightnessSlider", "BrightnessLabel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,7 +10,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_6p3as")
-FullscreenToggle = NodePath("VideoContainer/FullscreenToggle")
+ScreenModeSelector = NodePath("VideoContainer/ScreenModeContainer/ScreenModeSelector")
+RenderingScaleSlider = NodePath("VideoContainer/RenderingScaleContainer/RenderingScaleSlider")
+RenderingScaleLabel = NodePath("VideoContainer/RenderingScaleContainer/RenderingScaleCount")
+VSyncToggle = NodePath("VideoContainer/VSyncContainer/VSyncCheckBox")
+FrameRateSlider = NodePath("VideoContainer/FrameRateContainer/FrameRateSlider")
+FrameRateLabel = NodePath("VideoContainer/FrameRateContainer/FrameRateCount")
+AAModeSelector = NodePath("VideoContainer/AAContainer/AASelector")
+BrightnessSlider = NodePath("VideoContainer/BrightnessContainer/BrightnessSlider")
+BrightnessLabel = NodePath("VideoContainer/BrightnessContainer/BrightnessCount")
 
 [node name="VideoContainer" type="VBoxContainer" parent="." unique_id=985538565]
 layout_mode = 1
@@ -20,8 +28,123 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="FullscreenToggle" type="CheckBox" parent="VideoContainer" unique_id=1739118942]
+[node name="ScreenModeContainer" type="HBoxContainer" parent="VideoContainer" unique_id=169481042]
 layout_mode = 2
-text = "FULLSCREEN"
 
-[connection signal="toggled" from="VideoContainer/FullscreenToggle" to="." method="OnFullscreenToggled"]
+[node name="ScreenModeLabel" type="Label" parent="VideoContainer/ScreenModeContainer" unique_id=431759036]
+layout_mode = 2
+text = "SCREEN_MODE"
+
+[node name="ScreenModeSelector" type="OptionButton" parent="VideoContainer/ScreenModeContainer" unique_id=653838459]
+layout_mode = 2
+item_count = 3
+popup/item_0/text = "FULLSCREEN"
+popup/item_0/id = 0
+popup/item_1/text = "BORDERLESS"
+popup/item_1/id = 1
+popup/item_2/text = "WINDOWED"
+popup/item_2/id = 2
+
+[node name="RenderingScaleContainer" type="HBoxContainer" parent="VideoContainer" unique_id=2056599039]
+layout_mode = 2
+
+[node name="RenderingScaleLabel" type="Label" parent="VideoContainer/RenderingScaleContainer" unique_id=1834687231]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "RENDERING_SCALE"
+
+[node name="RenderingScaleSlider" type="HSlider" parent="VideoContainer/RenderingScaleContainer" unique_id=1434279945]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.5
+max_value = 2.0
+step = 0.1
+value = 0.5
+
+[node name="RenderingScaleCount" type="Label" parent="VideoContainer/RenderingScaleContainer" unique_id=699054015]
+layout_mode = 2
+text = "2.0"
+horizontal_alignment = 2
+
+[node name="VSyncContainer" type="HBoxContainer" parent="VideoContainer" unique_id=1068751864]
+layout_mode = 2
+
+[node name="VSyncLabel" type="Label" parent="VideoContainer/VSyncContainer" unique_id=1601383595]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "VSYNC"
+
+[node name="VSyncCheckBox" type="CheckBox" parent="VideoContainer/VSyncContainer" unique_id=1601231772]
+layout_mode = 2
+
+[node name="FrameRateContainer" type="HBoxContainer" parent="VideoContainer" unique_id=1593346158]
+layout_mode = 2
+
+[node name="FrameRateLabel" type="Label" parent="VideoContainer/FrameRateContainer" unique_id=1485730354]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MAX FPS"
+
+[node name="FrameRateSlider" type="HSlider" parent="VideoContainer/FrameRateContainer" unique_id=228791053]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 10.0
+max_value = 1000.0
+value = 10.0
+rounded = true
+
+[node name="FrameRateCount" type="Label" parent="VideoContainer/FrameRateContainer" unique_id=2110340180]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "1000"
+horizontal_alignment = 2
+
+[node name="AAContainer" type="HBoxContainer" parent="VideoContainer" unique_id=1752173629]
+layout_mode = 2
+
+[node name="AALabel" type="Label" parent="VideoContainer/AAContainer" unique_id=1722495662]
+layout_mode = 2
+text = "ANTI-ALIASING"
+
+[node name="AASelector" type="OptionButton" parent="VideoContainer/AAContainer" unique_id=809184861]
+layout_mode = 2
+item_count = 4
+popup/item_0/text = "AA_DISABLED"
+popup/item_0/id = 0
+popup/item_1/text = "MSAAx2"
+popup/item_1/id = 1
+popup/item_2/text = "MSAAx4"
+popup/item_2/id = 2
+popup/item_3/text = "MSAAx8"
+popup/item_3/id = 3
+
+[node name="BrightnessContainer" type="HBoxContainer" parent="VideoContainer" unique_id=1292648587]
+layout_mode = 2
+
+[node name="BrightnessLabel" type="Label" parent="VideoContainer/BrightnessContainer" unique_id=360735900]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "BRIGHTNESS"
+
+[node name="BrightnessSlider" type="HSlider" parent="VideoContainer/BrightnessContainer" unique_id=1373346724]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.5
+max_value = 1.5
+step = 0.1
+value = 1.0
+
+[node name="BrightnessCount" type="Label" parent="VideoContainer/BrightnessContainer" unique_id=44298351]
+layout_mode = 2
+text = "1.0"
+horizontal_alignment = 2
+
+[connection signal="item_selected" from="VideoContainer/ScreenModeContainer/ScreenModeSelector" to="." method="OnFullscreenToggled"]
+[connection signal="value_changed" from="VideoContainer/RenderingScaleContainer/RenderingScaleSlider" to="." method="OnRenderingScaleChanged"]
+[connection signal="toggled" from="VideoContainer/VSyncContainer/VSyncCheckBox" to="." method="OnVSynchanged"]
+[connection signal="value_changed" from="VideoContainer/FrameRateContainer/FrameRateSlider" to="." method="OnFrameRateChanged"]
+[connection signal="item_selected" from="VideoContainer/AAContainer/AASelector" to="." method="OnAAChanged"]
+[connection signal="value_changed" from="VideoContainer/BrightnessContainer/BrightnessSlider" to="." method="OnBrightnessChanged"]

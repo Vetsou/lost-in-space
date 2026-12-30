@@ -14,10 +14,19 @@ config/name="LostInSpace"
 run/main_scene="uid://cpvqj17edxl8f"
 config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
 
+[audio]
+
+buses/default_bus_layout="uid://byripdmyhd6b1"
+
 [autoload]
 
 ConfigManager="*uid://bx77vbmun6u38"
 SfxPlayer="*res://Scripts/Audio/SfxPlayer.cs"
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [dotnet]
 

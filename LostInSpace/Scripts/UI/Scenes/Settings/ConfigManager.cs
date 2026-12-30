@@ -1,4 +1,5 @@
 using Godot;
+using LostInSpace.Scripts.Audio;
 
 namespace LostInSpace.Scripts.UI.Scenes.Settings;
 
@@ -19,8 +20,15 @@ public partial class ConfigManager : Node
 		new(SettingsMap.Section.GENERAL, SettingsMap.General.LANGUAGE, "en"),
 
 		new(SettingsMap.Section.AUDIO, SettingsMap.Audio.MASTER_VOLUME, 100.0f),
+		new(SettingsMap.Section.AUDIO, SettingsMap.Audio.MUSIC_VOLUME, 100.0f),
+		new(SettingsMap.Section.AUDIO, SettingsMap.Audio.SFX_VOLUME, 100.0f),
 
-		new(SettingsMap.Section.VIDEO, SettingsMap.Video.FULLSCREEN, false),
+		new(SettingsMap.Section.VIDEO, SettingsMap.Video.SCREEN_MODE, (int)SCREEN_MODES.BORDERLESS),
+		new(SettingsMap.Section.VIDEO, SettingsMap.Video.RENDERING_SCALE, 1.0f),
+		new(SettingsMap.Section.VIDEO, SettingsMap.Video.VSYNC, true),
+		new(SettingsMap.Section.VIDEO, SettingsMap.Video.FRAME_RATE, 60),
+		new(SettingsMap.Section.VIDEO, SettingsMap.Video.ANTI_ALIASING, (int)ANTIALIASING_MODES.MSAAx4),
+		new(SettingsMap.Section.VIDEO, SettingsMap.Video.BRIGHTNESS, 1.0f),
 
 		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.MOVE_LEFT, "A"),
 		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.MOVE_RIGHT, "D"),
@@ -30,15 +38,75 @@ public partial class ConfigManager : Node
 	#endregion
 
 	#region SettingsCallbacks
-	private static readonly System.Collections.Generic.Dictionary<(string, string), Action<Variant>> _applySettingMap = new()
+	private static readonly Dictionary<(string, string), Action<Variant>> _applySettingMap = new()
 	{
 		[(SettingsMap.Section.AUDIO, SettingsMap.Audio.MASTER_VOLUME)] = v =>
-			AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb(v.As<float>() / 100f)),
+			AudioServer.SetBusVolumeLinear(AudioBuses.MasterId, v.As<float>()),
 
-		[(SettingsMap.Section.VIDEO, SettingsMap.Video.FULLSCREEN)] = v =>
-			DisplayServer.WindowSetMode(v.As<bool>()
-				? DisplayServer.WindowMode.Fullscreen
-				: DisplayServer.WindowMode.Windowed),
+		[(SettingsMap.Section.AUDIO, SettingsMap.Audio.MUSIC_VOLUME)] = v =>
+			AudioServer.SetBusVolumeLinear(AudioBuses.MusicId, v.As<float>()),
+
+		[(SettingsMap.Section.AUDIO, SettingsMap.Audio.SFX_VOLUME)] = v =>
+			AudioServer.SetBusVolumeLinear(AudioBuses.SoundId, v.As<float>()),
+
+		[(SettingsMap.Section.VIDEO, SettingsMap.Video.SCREEN_MODE)] = v =>
+		{
+			var mode = (SCREEN_MODES)v.As<int>();
+
+			DisplayServer.WindowSetMode(mode switch
+			{
+				SCREEN_MODES.FULLSCREEN => DisplayServer.WindowMode.ExclusiveFullscreen,
+				SCREEN_MODES.BORDERLESS => DisplayServer.WindowMode.Fullscreen,
+				SCREEN_MODES.WINDOWED => DisplayServer.WindowMode.Windowed,
+				_ => DisplayServer.WindowMode.Fullscreen
+			});
+		},
+
+		[(SettingsMap.Section.VIDEO, SettingsMap.Video.RENDERING_SCALE)] = v =>
+		{
+			if (Engine.GetMainLoop() is SceneTree tree)
+			{
+				tree.Root.Scaling3DScale = v.As<float>();
+			}
+		},
+
+		[(SettingsMap.Section.VIDEO, SettingsMap.Video.VSYNC)] = v =>
+		{
+			DisplayServer.VSyncMode mode = v.As<bool>() ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled;
+			DisplayServer.WindowSetVsyncMode(mode);
+		},
+
+		[(SettingsMap.Section.VIDEO, SettingsMap.Video.FRAME_RATE)] = v =>
+			Engine.MaxFps = v.As<int>(),
+
+		[(SettingsMap.Section.VIDEO, SettingsMap.Video.ANTI_ALIASING)] = v =>
+		{
+			if (Engine.GetMainLoop() is SceneTree tree)
+			{
+				tree.Root.Msaa3D = (ANTIALIASING_MODES)v.As<int>() switch
+				{
+					ANTIALIASING_MODES.DISABLED => Viewport.Msaa.Disabled,
+					ANTIALIASING_MODES.MSAAx2 => Viewport.Msaa.Msaa2X,
+					ANTIALIASING_MODES.MSAAx4 => Viewport.Msaa.Msaa4X,
+					ANTIALIASING_MODES.MSAAx8 => Viewport.Msaa.Msaa8X,
+					_ => tree.Root.Msaa3D
+				};
+			}
+		},
+
+		[(SettingsMap.Section.VIDEO, SettingsMap.Video.BRIGHTNESS)] = v =>
+		{
+			if (Engine.GetMainLoop() is SceneTree tree)
+			{
+				World3D world = tree.Root.World3D;
+				Godot.Environment env = world.Environment ?? world.FallbackEnvironment;
+
+				if (env != null)
+				{
+					env.TonemapExposure = v.As<float>();
+				}
+			}
+		},
 
 		[(SettingsMap.Section.GENERAL, SettingsMap.General.LANGUAGE)] = v =>
 			TranslationServer.SetLocale(((Languagues)v.As<int>()).ToString())
