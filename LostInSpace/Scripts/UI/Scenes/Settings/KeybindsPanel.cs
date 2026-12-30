@@ -11,6 +11,8 @@ public partial class KeybindsPanel : Control
 	[Export] private Button _moveDownButton;
 	[Export] private Button _moveLeftButton;
 	[Export] private Button _moveRightButton;
+	[Export] private Button _pauseButton;
+	[Export] private Button _restartButton;
 
 	private string WaitingForAction { get; set; } = null;
 	private Godot.Collections.Dictionary<string, Button> _actionButtons;
@@ -25,6 +27,8 @@ public partial class KeybindsPanel : Control
 			{ SettingsMap.Keys.MOVE_DOWN, _moveDownButton },
 			{ SettingsMap.Keys.MOVE_LEFT, _moveLeftButton },
 			{ SettingsMap.Keys.MOVE_RIGHT, _moveRightButton },
+			{ SettingsMap.Keys.PAUSE, _pauseButton },
+			{ SettingsMap.Keys.RESTART, _restartButton },
 		};
 
 		foreach (KeyValuePair<string, Button> kvp in _actionButtons)
@@ -61,13 +65,6 @@ public partial class KeybindsPanel : Control
 		if (@event is InputEventKey keyEvent && keyEvent.Pressed)
 		{
 			SetProcessInput(false);
-
-			if (keyEvent.Keycode == Key.Escape)
-			{
-				EndRebind();
-				return;
-			}
-
 			FinishRebind(keyEvent);
 		}
 	}
@@ -75,6 +72,24 @@ public partial class KeybindsPanel : Control
 	private void FinishRebind(InputEventKey keyEvent)
 	{
 		string keyName = OS.GetKeycodeString(keyEvent.Keycode);
+
+		foreach (string action in ConfigManager.GetSettingKeys(SettingsMap.Section.KEYBINDS))
+		{
+			if (action == WaitingForAction)
+			{
+				continue;
+			}
+
+			if (ConfigManager.Instance.GetSetting(SettingsMap.Section.KEYBINDS, action).As<string>() == keyName)
+			{
+				string oldKeyName = ConfigManager.Instance.GetSetting(SettingsMap.Section.KEYBINDS, WaitingForAction).As<string>();
+				ConfigManager.Instance.SetSetting(SettingsMap.Section.KEYBINDS, WaitingForAction, keyName);
+				ConfigManager.Instance.SetSetting(SettingsMap.Section.KEYBINDS, action, oldKeyName);
+				EndRebind();
+				return;
+			}
+		}
+
 		ConfigManager.Instance.SetSetting(SettingsMap.Section.KEYBINDS, WaitingForAction, keyName);
 		EndRebind();
 	}

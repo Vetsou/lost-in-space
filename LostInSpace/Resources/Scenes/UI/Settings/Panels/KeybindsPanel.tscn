@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bvr8w55mg77y8" path="res://Scripts/UI/Scenes/Settings/KeybindsPanel.cs" id="1_r42p3"]
 
-[node name="KeybindsPanel" type="Control" unique_id=270025585 node_paths=PackedStringArray("_moveUpButton", "_moveDownButton", "_moveLeftButton", "_moveRightButton")]
+[node name="KeybindsPanel" type="Control" unique_id=270025585 node_paths=PackedStringArray("_moveUpButton", "_moveDownButton", "_moveLeftButton", "_moveRightButton", "_pauseButton", "_restartButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,6 +14,8 @@ _moveUpButton = NodePath("ScrollContainer/KeybindsContainer/MoveUpContainer/Move
 _moveDownButton = NodePath("ScrollContainer/KeybindsContainer/MoveDownContainer/MoveDownButton")
 _moveLeftButton = NodePath("ScrollContainer/KeybindsContainer/MoveLeftContainer/MoveLeftButton")
 _moveRightButton = NodePath("ScrollContainer/KeybindsContainer/MoveRightContainer/MoveRightButton")
+_pauseButton = NodePath("ScrollContainer/KeybindsContainer/PauseContainer/PauseButton")
+_restartButton = NodePath("ScrollContainer/KeybindsContainer/RestartContainer/RestartButton")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=721832462]
 layout_mode = 1
@@ -73,6 +75,30 @@ layout_mode = 2
 text = "MOVE_RIGHT"
 
 [node name="MoveRightButton" type="Button" parent="ScrollContainer/KeybindsContainer/MoveRightContainer" unique_id=1487449386]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_horizontal = 10
+
+[node name="PauseContainer" type="HBoxContainer" parent="ScrollContainer/KeybindsContainer" unique_id=1177298486]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ScrollContainer/KeybindsContainer/PauseContainer" unique_id=1969388574]
+layout_mode = 2
+text = "PAUSE"
+
+[node name="PauseButton" type="Button" parent="ScrollContainer/KeybindsContainer/PauseContainer" unique_id=1056466659]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_horizontal = 10
+
+[node name="RestartContainer" type="HBoxContainer" parent="ScrollContainer/KeybindsContainer" unique_id=726183366]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ScrollContainer/KeybindsContainer/RestartContainer" unique_id=2105982827]
+layout_mode = 2
+text = "RESTART"
+
+[node name="RestartButton" type="Button" parent="ScrollContainer/KeybindsContainer/RestartContainer" unique_id=2034639296]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_horizontal = 10

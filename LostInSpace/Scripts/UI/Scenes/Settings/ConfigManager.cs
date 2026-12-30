@@ -33,7 +33,9 @@ public partial class ConfigManager : Node
 		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.MOVE_LEFT, "A"),
 		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.MOVE_RIGHT, "D"),
 		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.MOVE_UP, "W"),
-		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.MOVE_DOWN, "S")
+		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.MOVE_DOWN, "S"),
+		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.PAUSE, "Escape"),
+		new(SettingsMap.Section.KEYBINDS, SettingsMap.Keys.RESTART, "R")
 	];
 	#endregion
 
@@ -125,6 +127,9 @@ public partial class ConfigManager : Node
 		SaveSettings();
 		Instance = null;
 	}
+
+	public static IEnumerable<string> GetSettingKeys(string section) =>
+		_defaultSettings.Where(entry => entry.Section == section).Select(entry => entry.Key);
 
 	public Variant GetSetting(string section, string key, Variant defaultValue = default) =>
 		_config.GetValue(section, key, defaultValue);

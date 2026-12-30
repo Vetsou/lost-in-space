@@ -17,6 +17,8 @@ MOVE_UP,Move Up,Ruch w górę
 MOVE_DOWN,Move Down,Ruch w dół
 MOVE_LEFT,Move Left,Ruch w lewo
 MOVE_RIGHT,Move Right,Ruch w prawo
+PAUSE,Pause,Pauza
+RESTART,Restart,Restart
 SCREEN_MODE,Display Mode,Tryb okna
 FULLSCREEN,Fullscreen,Pełny ekran
 BORDERLESS,Borderless Windown,Okno bez ramki
